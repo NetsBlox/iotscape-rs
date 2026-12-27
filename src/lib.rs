@@ -23,10 +23,10 @@ use futures::FutureExt;
 use log::{error, trace};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use socket::SocketTrait;
+pub use socket::SocketTrait;
 
 #[cfg(feature = "tokio")]
-use socket::SocketTraitAsync;
+pub use socket::SocketTraitAsync;
 
 #[cfg(feature = "std")]
 use std::net::SocketAddr;
@@ -136,6 +136,7 @@ pub struct EventDescription {
 #[cfg(not(feature = "std"))]
 pub struct IoTScapeService<SocketType: SocketTrait> {
     pub definition: ServiceDefinition,
+    cached_definition: Option<String>,
     pub name: String,
     server: SocketAddr,
     socket: SocketType,
