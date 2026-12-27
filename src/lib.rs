@@ -136,6 +136,7 @@ pub struct EventDescription {
 #[cfg(not(feature = "std"))]
 pub struct IoTScapeService<SocketType: SocketTrait> {
     pub definition: ServiceDefinition,
+    cached_definition: Option<String>,
     pub name: String,
     server: SocketAddr,
     socket: SocketType,
@@ -378,6 +379,46 @@ impl<SocketType: SocketTrait> IoTScapeService<SocketType> {
     }
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::socket::MockSocket;
+
+    #[test]
+    fn announce_caches_definition() {
+        let definition = ServiceDefinition {
+            id: "device".into(),
+            methods: BTreeMap::new(),
+            events: BTreeMap::new(),
+            description: IoTScapeServiceDescription {
+                description: None,
+                externalDocumentation: None,
+                termsOfService: None,
+                contact: None,
+                license: None,
+                version: "1".into(),
+            },
+        };
+        let mut service = IoTScapeService::<MockSocket>::new(
+            "service",
+            definition,
+            SocketAddr::from(([127, 0, 0, 1], 1234)),
+        );
+
+        assert!(service.cached_definition.is_none());
+        let expected = serde_json::to_string(&BTreeMap::from([(
+            service.name.clone(),
+            &service.definition,
+        )])).unwrap();
+        assert_eq!(service.announce().unwrap(), expected.len());
+        assert_eq!(service.cached_definition.as_deref(), Some(expected.as_str()));
+
+        service.definition.id = "changed".into();
+        assert_eq!(service.get_definition(), expected);
+        assert_eq!(service.announce().unwrap(), expected.len());
+    }
+}
 
 #[cfg(feature = "tokio")]
 pub struct IoTScapeServiceAsync<SocketType: SocketTraitAsync = TokioUdpSocket> {
