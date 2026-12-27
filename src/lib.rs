@@ -23,10 +23,10 @@ use futures::FutureExt;
 use log::{error, trace};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use socket::SocketTrait;
+pub use socket::SocketTrait;
 
 #[cfg(feature = "tokio")]
-use socket::SocketTraitAsync;
+pub use socket::SocketTraitAsync;
 
 #[cfg(feature = "std")]
 use std::net::SocketAddr;
